@@ -3,6 +3,7 @@
 import { Command } from "commander";
 import { wy, corporateFooter } from "./theme.js";
 import { bootSequence, quickBoot } from "./boot.js";
+import { startShell } from "./shell.js";
 import { registerReport } from "./commands/report.js";
 import { registerTransmit } from "./commands/transmit.js";
 import { registerUplink } from "./commands/uplink.js";
@@ -51,23 +52,24 @@ registerDistress(program);
 registerInterface(program);
 
 // ── Parse & Execute ────────────────────────────────────────────────
-program.exitOverride();
+// No subcommand — launch interactive shell
+const args = process.argv.slice(2);
+if (args.length === 0) {
+  startShell();
+} else {
+  program.exitOverride();
 
-program.parseAsync(process.argv).then(() => {
-  // No subcommand provided — show help and exit cleanly
-  if (!program.args.length) {
-    program.outputHelp();
-  }
-}).catch((err) => {
-  // Commander throws on --help / --version with exitOverride enabled
-  if (err?.code === 'commander.helpDisplayed' || err?.code === 'commander.help' || err?.code === 'commander.version') {
-    process.exit(0);
-  }
-  // Unknown or missing command — show help and exit cleanly
-  if (err?.code === 'commander.missingArgument' || err?.code === 'commander.unknownCommand') {
-    program.outputHelp();
-    process.exit(0);
-  }
-  console.error(wy.error(`\n☣ SYSTEM MALFUNCTION: ${err.message}`));
-  process.exit(1);
-});
+  program.parseAsync(process.argv).catch((err) => {
+    // Commander throws on --help / --version with exitOverride enabled
+    if (err?.code === 'commander.helpDisplayed' || err?.code === 'commander.help' || err?.code === 'commander.version') {
+      process.exit(0);
+    }
+    // Unknown or missing command — show help and exit cleanly
+    if (err?.code === 'commander.missingArgument' || err?.code === 'commander.unknownCommand') {
+      program.outputHelp();
+      process.exit(0);
+    }
+    console.error(wy.error(`\n☣ SYSTEM MALFUNCTION: ${err.message}`));
+    process.exit(1);
+  });
+}
