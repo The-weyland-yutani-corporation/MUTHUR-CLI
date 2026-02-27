@@ -69,7 +69,7 @@ const HELP_TEXT = [
 
 // ── Input Parser ──────────────────────────────────────────────────
 
-function tokenize(input: string): string[] {
+export function tokenize(input: string): string[] {
   const tokens: string[] = [];
   let current = '';
   let inQuote = false;
@@ -92,7 +92,7 @@ function tokenize(input: string): string[] {
   return tokens;
 }
 
-function getOpt(tokens: string[], long: string, short?: string): string | undefined {
+export function getOpt(tokens: string[], long: string, short?: string): string | undefined {
   for (let i = 0; i < tokens.length; i++) {
     if ((tokens[i] === `--${long}` || (short && tokens[i] === `-${short}`)) && i + 1 < tokens.length) {
       return tokens[i + 1];
@@ -101,7 +101,7 @@ function getOpt(tokens: string[], long: string, short?: string): string | undefi
   return undefined;
 }
 
-function hasFlag(tokens: string[], long: string, short?: string): boolean {
+export function hasFlag(tokens: string[], long: string, short?: string): boolean {
   return tokens.includes(`--${long}`) || (short ? tokens.includes(`-${short}`) : false);
 }
 

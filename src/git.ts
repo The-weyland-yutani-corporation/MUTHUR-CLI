@@ -82,3 +82,8 @@ export async function getCurrentBranch(): Promise<string> {
   const status = await getGit().status();
   return status.current ?? 'unknown';
 }
+
+/** Reset the singleton — used by tests for isolation. */
+export function resetGit(): void {
+  _git = null;
+}
